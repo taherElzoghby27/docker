@@ -1,0 +1,35 @@
+services:
+  backend-service:
+    build: .
+    ports:
+      - "8080:8080"
+    networks:
+      - database-backend-network
+      - backend-network
+    depends_on:
+      oracle-service:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//host.docker.internal:1521/orcl
+      SPRING_DATASOURCE_USERNAME: system
+      SPRING_DATASOURCE_PASSWORD: hr
+  oracle-service:
+    image: "gvenzl/oracle-xe:21"
+    ports:
+      - "1521:1521"
+    networks:
+      - database-backend-network
+    volumes:
+      - oracle-backend-vol:/opt/oracle/oradata
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "echo 'SELECT 1 FROM DUAL;' | sqlplus -S system/hr@//localhost:1521/orcl" ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+networks:
+  database-backend-network:
+    internal: true
+  backend-network:
+volumes:
+  oracle-backend-vol:

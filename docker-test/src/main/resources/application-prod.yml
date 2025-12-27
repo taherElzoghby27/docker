@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: docker-test
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: ${SPRING_DATASOURCE_URL:jdbc:oracle:thin:@//localhost:1521/orcl}
+    username: ${SPRING_DATASOURCE_USERNAME:KINDRED}
+    password: ${SPRING_DATASOURCE_PASSWORD:KINDRED}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: KINDRED
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+app:
+  message: hello from prod
